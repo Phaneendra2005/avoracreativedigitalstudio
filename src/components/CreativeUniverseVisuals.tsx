@@ -49,9 +49,12 @@ export function WebsiteSplitVisual() {
               <div className="aspect-[4/3] overflow-hidden rounded border border-[#C8A96B]/25 bg-[#0B0B0D]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/frames/ezgif-frame-240.jpg"
+                  src="/frames/ezgif-frame-240.webp"
                   alt="Desktop website preview inside monitor"
+                  width={1280}
+                  height={720}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -78,10 +81,13 @@ export function WebsiteSplitVisual() {
           <div className="aspect-square overflow-hidden rounded-sm bg-[#0B0B0D]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/avora-logo.jpg"
+              src="/images/avora-logo.webp"
               alt=""
               aria-hidden="true"
+              width={1254}
+              height={1254}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           </div>
@@ -97,9 +103,12 @@ export function VideoSplitVisual() {
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#C8A96B]/20 bg-[#0B0B0D] lg:aspect-[16/9]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/frames/ezgif-frame-215.jpg"
+        src="/frames/ezgif-frame-215.webp"
         alt="Promotional and AI video commercial preview"
+        width={1280}
+        height={720}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover transition-transform duration-400 ease-out group-hover:scale-[1.05]"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/88 via-[#0B0B0D]/20 to-[#0B0B0D]/35" />
@@ -173,10 +182,13 @@ export function PostersSplitVisual() {
           <span className="h-2.5 w-2.5 overflow-hidden rounded-full border border-[#9A7B40]/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/avora-logo.jpg"
+              src="/images/avora-logo.webp"
               alt=""
               aria-hidden="true"
+              width={1254}
+              height={1254}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           </span>
@@ -234,9 +246,12 @@ export function ThumbnailsSplitVisual() {
         <div className="relative aspect-video">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/frames/ezgif-frame-240.jpg"
+            src="/frames/ezgif-frame-240.webp"
             alt="YouTube thumbnail design composition"
+            width={1280}
+            height={720}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover opacity-55"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0D]/95 via-[#0B0B0D]/72 to-transparent" />

@@ -56,7 +56,7 @@ export const STUDIO_SERVICES: StudioService[] = [
       "Conversion-Focused User Flows",
       "Performance & SEO Foundations",
     ],
-    visualFrame: "/frames/ezgif-frame-060.jpg",
+    visualFrame: "/frames/ezgif-frame-060.webp",
   },
   {
     id: "promotional-ai-videos",
@@ -71,7 +71,7 @@ export const STUDIO_SERVICES: StudioService[] = [
       "AI-Powered Visual Storytelling",
       "Motion Graphics & Pacing",
     ],
-    visualFrame: "/frames/ezgif-frame-180.jpg",
+    visualFrame: "/frames/ezgif-frame-180.webp",
   },
   {
     id: "posters-banners-social",
@@ -86,7 +86,7 @@ export const STUDIO_SERVICES: StudioService[] = [
       "Social Media Feed & Story Kits",
       "Cohesive Brand Visual Direction",
     ],
-    visualFrame: "/frames/ezgif-frame-120.jpg",
+    visualFrame: "/frames/ezgif-frame-120.webp",
   },
   {
     id: "youtube-thumbnail-design",
@@ -101,7 +101,7 @@ export const STUDIO_SERVICES: StudioService[] = [
       "Expressive Focal Composition",
       "Scroll-Stopping Typography",
     ],
-    visualFrame: "/frames/ezgif-frame-180.jpg",
+    visualFrame: "/frames/ezgif-frame-180.webp",
   },
 ];
 

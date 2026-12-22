@@ -7,7 +7,7 @@ import { HeroBrandIntro } from "@/components/HeroBrandIntro";
 
 const TOTAL_DESKTOP_FRAMES = 240;
 const TOTAL_MOBILE_FRAMES = 240;
-const MOBILE_ANCHOR_STEP = 8;
+const ANCHOR_STEP = 16;
 const MOBILE_MAX_CACHE = 110;
 
 const DESKTOP_INDICES = Array.from({ length: TOTAL_DESKTOP_FRAMES }, (_, i) => i + 1);
@@ -22,13 +22,13 @@ function pad3(n: number): string {
 
 function getFrameUrl(frameNum: number, mobileMode: boolean): string {
   if (mobileMode) {
-    return `/frames-mobile/ezgif-frame-${pad3(frameNum)}.jpg`;
+    return `/frames-mobile/ezgif-frame-${pad3(frameNum)}.webp`;
   }
-  return `/frames/ezgif-frame-${pad3(frameNum)}.jpg`;
+  return `/frames/ezgif-frame-${pad3(frameNum)}.webp`;
 }
 
-function isMobileAnchor(seqIdx: number, total: number): boolean {
-  return seqIdx === 0 || seqIdx === total - 1 || seqIdx % MOBILE_ANCHOR_STEP === 0;
+function isAnchorFrame(seqIdx: number, total: number): boolean {
+  return seqIdx === 0 || seqIdx === total - 1 || seqIdx % ANCHOR_STEP === 0;
 }
 
 function drawFrameToCanvas(
@@ -129,10 +129,11 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
 
   const framesCacheRef = useRef<Map<number, HTMLImageElement>>(new Map());
   const targetSeqIdxRef = useRef<number>(0);
+  const scrollDirRef = useRef<1 | -1>(1);
   const drawnSeqIdxRef = useRef<number>(-1);
   const activeIndicesRef = useRef<number[]>(DESKTOP_INDICES);
   const mobileModeRef = useRef<boolean>(false);
-  const loadFrameRef = useRef<((seqIdx: number) => Promise<void>) | null>(null);
+  const schedulePreloadRef = useRef<(() => void) | null>(null);
   const onHeroReleaseChangeRef = useRef(onHeroReleaseChange);
   const lastReleasedRef = useRef<boolean | null>(null);
 
@@ -184,7 +185,7 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
       let farthestDist = -1;
 
       for (const idx of cache.keys()) {
-        if (isMobileAnchor(idx, indices.length) || idx === drawnSeqIdxRef.current) {
+        if (isAnchorFrame(idx, indices.length) || idx === drawnSeqIdxRef.current) {
           continue;
         }
         const dist = Math.abs(idx - target);
@@ -231,7 +232,27 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
     };
 
     const pending = new Set<number>();
-    const preloadedOnce = new Set<number>();
+    const windowAhead = useMobile ? 24 : 36;
+    const windowBehind = useMobile ? 8 : 12;
+    const maxConcurrency = useMobile ? 4 : 6;
+    let bootstrapDone = false;
+    let activeWorkers = 0;
+
+    // Initial lightweight keyframe skeleton (~18 frames out of 240) prevents blank frames on fast scrubbing
+    // without downloading the entire 240-frame sequence upfront.
+    const bootstrapQueue: number[] = [];
+    const bootstrapSeen = new Set<number>([0, indices.length - 1]);
+    const addBootstrap = (idx: number) => {
+      if (idx >= 0 && idx < indices.length && !bootstrapSeen.has(idx)) {
+        bootstrapSeen.add(idx);
+        bootstrapQueue.push(idx);
+      }
+    };
+    const initialBurst = useMobile ? 6 : 8;
+    for (let i = 1; i <= Math.min(initialBurst, indices.length - 1); i++) addBootstrap(i);
+    for (let i = ANCHOR_STEP; i < indices.length; i += ANCHOR_STEP) addBootstrap(i);
+    for (let i = Math.max(0, indices.length - 3); i < indices.length - 1; i++) addBootstrap(i);
+    let bootstrapCursor = 0;
 
     const loadFrame = (seqIdx: number): Promise<void> => {
       if (seqIdx < 0 || seqIdx >= indices.length) return Promise.resolve();
@@ -241,9 +262,21 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
       return new Promise((resolve) => {
         const img = new Image();
         img.decoding = "async";
-        img.onload = () => {
-          pending.delete(seqIdx);
+        img.onload = async () => {
           if (cancelled) {
+            pending.delete(seqIdx);
+            resolve();
+            return;
+          }
+          try {
+            if (typeof img.decode === "function") {
+              await img.decode();
+            }
+          } catch {
+            // Fall back safely if image decode rejects mid-abort
+          }
+          pending.delete(seqIdx);
+          if (cancelled || img.naturalWidth === 0) {
             resolve();
             return;
           }
@@ -270,73 +303,89 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
       });
     };
 
-    loadFrameRef.current = loadFrame;
+    const pickNextFrame = (): number | null => {
+      const target = targetSeqIdxRef.current;
+      const forwardBias = scrollDirRef.current >= 0;
+      const primaryLimit = forwardBias ? windowAhead : windowBehind;
+      const secondaryLimit = forwardBias ? windowBehind : windowAhead;
+      const primarySign = forwardBias ? 1 : -1;
+      const secondarySign = -primarySign;
 
-    const runPreloadQueue = async () => {
-      const firstPromise = loadFrame(0);
-      const lastPromise = loadFrame(indices.length - 1);
-      preloadedOnce.add(0);
-      preloadedOnce.add(indices.length - 1);
-      await Promise.all([firstPromise, lastPromise]);
-      if (cancelled || reducedMotion) return;
+      if (!cache.has(target) && !pending.has(target)) {
+        return target;
+      }
 
-      const queue: number[] = [];
-      const added = new Set<number>([0, indices.length - 1]);
-
-      const enqueue = (idx: number) => {
-        if (idx >= 0 && idx < indices.length && !added.has(idx)) {
-          added.add(idx);
-          queue.push(idx);
+      // First prioritize the immediate lead frames around current scroll position
+      const leadSpan = Math.min(6, primaryLimit);
+      for (let d = 1; d <= leadSpan; d++) {
+        const idx = target + primarySign * d;
+        if (idx >= 0 && idx < indices.length && !cache.has(idx) && !pending.has(idx)) {
+          return idx;
         }
-      };
+      }
 
-      for (let i = 1; i < Math.min(12, indices.length); i++) enqueue(i);
-      for (let i = Math.max(0, indices.length - 12); i < indices.length; i++) enqueue(i);
-
-      const anchorStep = useMobile ? MOBILE_ANCHOR_STEP : 10;
-      for (let i = 0; i < indices.length; i += anchorStep) enqueue(i);
-
-      for (let i = 0; i < indices.length; i++) enqueue(i);
-
-      const concurrency = useMobile ? 4 : 6;
-      let cursor = 0;
-
-      const worker = async () => {
-        while (!cancelled) {
-          let nextIdx: number | undefined;
-          const current = targetSeqIdxRef.current;
-          for (let lookahead = 0; lookahead <= 10; lookahead++) {
-            const candidate = current + lookahead;
-            if (
-              candidate < indices.length &&
-              !cache.has(candidate) &&
-              !pending.has(candidate)
-            ) {
-              nextIdx = candidate;
-              break;
-            }
+      // Next fill the full predictive buffer ahead and behind current scroll position
+      const maxSpan = Math.max(primaryLimit, secondaryLimit);
+      for (let d = 1; d <= maxSpan; d++) {
+        if (d <= primaryLimit) {
+          const idx = target + primarySign * d;
+          if (idx >= 0 && idx < indices.length && !cache.has(idx) && !pending.has(idx)) {
+            return idx;
           }
-          if (nextIdx === undefined) {
-            while (
-              cursor < queue.length &&
-              (cache.has(queue[cursor]) ||
-                pending.has(queue[cursor]) ||
-                (useMobile && preloadedOnce.has(queue[cursor])))
-            ) {
-              cursor++;
-            }
-            if (cursor >= queue.length) break;
-            nextIdx = queue[cursor++];
-          }
-          preloadedOnce.add(nextIdx);
-          await loadFrame(nextIdx);
         }
-      };
+        if (d <= secondaryLimit) {
+          const idx = target + secondarySign * d;
+          if (idx >= 0 && idx < indices.length && !cache.has(idx) && !pending.has(idx)) {
+            return idx;
+          }
+        }
+      }
 
-      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+      // Finally drain sparse keyframe anchors & opening burst once, then sleep until scroll advances
+      while (bootstrapCursor < bootstrapQueue.length) {
+        const idx = bootstrapQueue[bootstrapCursor++];
+        if (!cache.has(idx) && !pending.has(idx)) {
+          return idx;
+        }
+      }
+      return null;
     };
 
-    runPreloadQueue();
+    const pumpWorkers = () => {
+      if (cancelled || reducedMotion || !bootstrapDone) return;
+      while (activeWorkers < maxConcurrency) {
+        const nextIdx = pickNextFrame();
+        if (nextIdx === null) break;
+        activeWorkers++;
+        void (async () => {
+          try {
+            let currentIdx: number | null = nextIdx;
+            while (!cancelled && currentIdx !== null) {
+              await loadFrame(currentIdx);
+              if (cancelled) break;
+              currentIdx = pickNextFrame();
+            }
+          } finally {
+            activeWorkers = Math.max(0, activeWorkers - 1);
+          }
+        })();
+      }
+    };
+
+    schedulePreloadRef.current = pumpWorkers;
+
+    const bootstrapInitial = async () => {
+      if (reducedMotion) {
+        await loadFrame(indices.length - 1);
+        return;
+      }
+      await Promise.all([loadFrame(0), loadFrame(indices.length - 1)]);
+      if (cancelled) return;
+      bootstrapDone = true;
+      pumpWorkers();
+    };
+
+    void bootstrapInitial();
 
     const resizeObserver = new ResizeObserver(() => {
       renderDesiredFrame(true);
@@ -345,7 +394,7 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
 
     return () => {
       cancelled = true;
-      loadFrameRef.current = null;
+      schedulePreloadRef.current = null;
       resizeObserver.disconnect();
     };
   }, [envReady, isMobileLayout, reducedMotion]);
@@ -420,17 +469,12 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
           const mapped = Math.min(1, p / 0.88);
           const indices = activeIndicesRef.current;
           const targetIdx = Math.round(mapped * (indices.length - 1));
-          targetSeqIdxRef.current = targetIdx;
-
-          if (mobileModeRef.current && loadFrameRef.current) {
-            const cache = framesCacheRef.current;
-            for (let off = -3; off <= 8; off++) {
-              const idx = targetIdx + off;
-              if (idx >= 0 && idx < indices.length && !cache.has(idx)) {
-                void loadFrameRef.current(idx);
-              }
-            }
+          const prevTarget = targetSeqIdxRef.current;
+          if (targetIdx !== prevTarget) {
+            scrollDirRef.current = targetIdx > prevTarget ? 1 : -1;
           }
+          targetSeqIdxRef.current = targetIdx;
+          schedulePreloadRef.current?.();
 
           updateBrandScrollFade(p);
           setShowScrollHint(p < 0.08);
@@ -438,6 +482,11 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
         },
       });
 
+      const initialMapped = Math.min(1, trigger.progress / 0.88);
+      targetSeqIdxRef.current = Math.round(
+        initialMapped * (activeIndicesRef.current.length - 1)
+      );
+      schedulePreloadRef.current?.();
       updateBrandScrollFade(trigger.progress);
       reportHeroReleased(!trigger.isActive && trigger.progress >= 1);
     }, sectionRef);
@@ -456,16 +505,18 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
         if (desired !== drawnSeqIdxRef.current) {
           const cache = framesCacheRef.current;
           const indices = activeIndicesRef.current;
+          const isReady = (img: HTMLImageElement | undefined): boolean =>
+            Boolean(img && img.complete && img.naturalWidth > 0);
           let bestIdx: number | null = null;
-          if (cache.get(desired)?.complete) {
+          if (isReady(cache.get(desired))) {
             bestIdx = desired;
           } else {
             for (let off = 1; off < indices.length; off++) {
-              if (desired - off >= 0 && cache.get(desired - off)?.complete) {
+              if (desired - off >= 0 && isReady(cache.get(desired - off))) {
                 bestIdx = desired - off;
                 break;
               }
-              if (desired + off < indices.length && cache.get(desired + off)?.complete) {
+              if (desired + off < indices.length && isReady(cache.get(desired + off))) {
                 bestIdx = desired + off;
                 break;
               }
@@ -519,17 +570,18 @@ export function HeroSequence({ onHeroReleaseChange }: HeroSequenceProps) {
               media="(max-width: 767px), (max-width: 768px) and (orientation: portrait)"
               srcSet={
                 reducedMotion
-                  ? "/frames-mobile/ezgif-frame-240.jpg"
-                  : "/frames-mobile/ezgif-frame-001.jpg"
+                  ? "/frames-mobile/ezgif-frame-240.webp"
+                  : "/frames-mobile/ezgif-frame-001.webp"
               }
             />
             <img
               src={
                 reducedMotion
-                  ? "/frames/ezgif-frame-240.jpg"
-                  : "/frames/ezgif-frame-001.jpg"
+                  ? "/frames/ezgif-frame-240.webp"
+                  : "/frames/ezgif-frame-001.webp"
               }
               alt="AVORA Creative Digital Studio cinematic showcase"
+              decoding="async"
               fetchPriority="high"
               className="h-full w-full object-cover max-[767px]:object-contain min-[768px]:max-[768px]:[@media(orientation:portrait)]:object-cover min-[768px]:max-[768px]:[@media(orientation:portrait)]:object-[50%_5%] min-[769px]:[@media(max-aspect-ratio:115/100)]:object-contain"
             />

@@ -55,9 +55,12 @@ export function WebsiteDevMockup() {
             <div className="col-span-5 relative overflow-hidden rounded-lg border border-[#C8A96B]/20 bg-[#151519]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/frames/ezgif-frame-060.jpg"
+                src="/frames/ezgif-frame-060.webp"
                 alt="Desktop and mobile responsive showcase"
+                width={1280}
+                height={720}
                 loading="lazy"
+                decoding="async"
                 className="h-32 w-full object-cover opacity-90 sm:h-36"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/80 via-transparent to-transparent" />
@@ -91,9 +94,12 @@ export function WebsiteDevMockup() {
           <div className="mt-2 h-12 overflow-hidden rounded-md border border-[#C8A96B]/20">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/frames/ezgif-frame-240.jpg"
+              src="/frames/ezgif-frame-240.webp"
               alt="Mobile responsive brand preview"
+              width={1280}
+              height={720}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           </div>
@@ -112,9 +118,12 @@ export function VideoProductionMockup() {
       <div className="relative aspect-video overflow-hidden rounded-lg bg-[#111114]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/frames/ezgif-frame-215.jpg"
+          src="/frames/ezgif-frame-215.webp"
           alt="Promotional and AI video visual composition"
+          width={1280}
+          height={720}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/85 via-[#0B0B0D]/20 to-transparent" />
@@ -171,9 +180,12 @@ export function PostersSocialMockup() {
         <div className="mt-2 h-16 overflow-hidden rounded border border-[#C8A96B]/20">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/frames/ezgif-frame-120.jpg"
+            src="/frames/ezgif-frame-120.webp"
             alt="Campaign banner design"
+            width={1280}
+            height={720}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </div>
@@ -212,9 +224,12 @@ export function PostersSocialMockup() {
         <div className="h-16 overflow-hidden rounded border border-[#C8A96B]/25">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/avora-logo.jpg"
+            src="/images/avora-logo.webp"
             alt="Social media brand creative"
+            width={1254}
+            height={1254}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </div>
@@ -233,9 +248,12 @@ export function YouTubeThumbnailMockup() {
       <div className="relative aspect-video overflow-hidden rounded-lg border border-[#C8A96B]/30 bg-[#111114]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/frames/ezgif-frame-180.jpg"
+          src="/frames/ezgif-frame-180.webp"
           alt="YouTube thumbnail design showcase"
+          width={1280}
+          height={720}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0D]/92 via-[#0B0B0D]/55 to-transparent" />
@@ -266,9 +284,12 @@ export function YouTubeThumbnailMockup() {
           <span className="h-5 w-5 overflow-hidden rounded-full border border-[#C8A96B]/40">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/avora-logo.jpg"
+              src="/images/avora-logo.webp"
               alt="Creator channel mark"
+              width={1254}
+              height={1254}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           </span>

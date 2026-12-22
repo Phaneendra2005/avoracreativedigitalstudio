@@ -21,9 +21,9 @@ export default function HomePage() {
   const websiteId = baseUrl ? `${baseUrl}/#website` : "#website";
   const serviceId = baseUrl ? `${baseUrl}/#services` : "#services";
 
-  const logoUrl = baseUrl ? `${baseUrl}/images/avora-logo.jpg` : undefined;
+  const logoUrl = baseUrl ? `${baseUrl}/images/avora-logo.webp` : undefined;
   const ogImageUrl = baseUrl
-    ? `${baseUrl}/frames/ezgif-frame-240.jpg`
+    ? `${baseUrl}/frames/ezgif-frame-240.webp`
     : undefined;
 
   const jsonLd = {

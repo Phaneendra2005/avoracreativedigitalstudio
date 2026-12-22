@@ -93,8 +93,12 @@ export function Navbar({ showBackground }: NavbarProps) {
             <span className="relative h-9 w-9 overflow-hidden rounded-full border border-[#C8A96B]/45 bg-[#0B0B0D] shadow-[0_0_18px_rgba(200,169,107,0.18)] transition-transform duration-300 group-hover:scale-105 md:h-10 md:w-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/avora-logo.jpg"
+                src="/images/avora-logo.webp"
                 alt="AVORA Creative Digital Studio logo"
+                width={40}
+                height={40}
+                decoding="async"
+                fetchPriority="high"
                 className="h-full w-full object-cover"
               />
             </span>

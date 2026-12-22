@@ -33,9 +33,12 @@ export function AboutSection() {
               <div className="relative mx-auto aspect-square w-full max-w-[280px] overflow-hidden rounded-full border border-[#C8A96B]/45 bg-[#0B0B0D] shadow-[0_0_50px_rgba(200,169,107,0.16)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/avora-logo.jpg"
+                  src="/images/avora-logo.webp"
                   alt="AVORA Creative Digital Studio official brand emblem"
+                  width={1254}
+                  height={1254}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>

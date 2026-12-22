@@ -79,13 +79,13 @@ export const metadata: Metadata = {
     ...(hasProductionDomain ? { url: `${STUDIO_CONFIG.siteUrl}/` } : {}),
     images: [
       {
-        url: "/frames/ezgif-frame-240.jpg",
+        url: "/frames/ezgif-frame-240.webp",
         width: 1280,
         height: 720,
         alt: "AVORA Creative Digital Studio — Ideas Into Impact",
       },
       {
-        url: "/images/avora-logo.jpg",
+        url: "/images/avora-logo.webp",
         width: 1254,
         height: 1254,
         alt: "AVORA Creative Digital Studio Brand Logo",
@@ -96,7 +96,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/frames/ezgif-frame-240.jpg"],
+    images: ["/frames/ezgif-frame-240.webp"],
   },
 };
 
@@ -114,13 +114,13 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/frames/ezgif-frame-001.jpg"
+          href="/frames/ezgif-frame-001.webp"
           media="(min-width: 769px), (min-width: 768px) and (orientation: landscape)"
         />
         <link
           rel="preload"
           as="image"
-          href="/frames-mobile/ezgif-frame-001.jpg"
+          href="/frames-mobile/ezgif-frame-001.webp"
           media="(max-width: 767px), (max-width: 768px) and (orientation: portrait)"
         />
       </head>

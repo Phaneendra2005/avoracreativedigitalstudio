@@ -38,9 +38,12 @@ export function Footer({ onSelectService }: FooterProps) {
               <span className="h-11 w-11 overflow-hidden rounded-full border border-[#C8A96B]/45 bg-[#0B0B0D]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/avora-logo.jpg"
+                  src="/images/avora-logo.webp"
                   alt="AVORA Creative Digital Studio logo"
+                  width={44}
+                  height={44}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </span>
