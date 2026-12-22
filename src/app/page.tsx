@@ -23,7 +23,7 @@ export default function HomePage() {
 
   const logoUrl = baseUrl ? `${baseUrl}/images/avora-logo.webp` : undefined;
   const ogImageUrl = baseUrl
-    ? `${baseUrl}/frames/ezgif-frame-240.webp`
+    ? `${baseUrl}/images/avora-og-preview.jpg`
     : undefined;
 
   const jsonLd = {

@@ -179,7 +179,7 @@ export function PostersSplitVisual() {
           <span className="text-[5.5px] font-bold uppercase tracking-[0.16em] text-[#9A7B40]">
             EDITION
           </span>
-          <span className="h-2.5 w-2.5 overflow-hidden rounded-full border border-[#9A7B40]/60">
+          <span className="h-2.5 w-2.5 shrink-0 overflow-hidden rounded-full border border-[#9A7B40]/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/avora-logo.webp"

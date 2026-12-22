@@ -79,16 +79,11 @@ export const metadata: Metadata = {
     ...(hasProductionDomain ? { url: `${STUDIO_CONFIG.siteUrl}/` } : {}),
     images: [
       {
-        url: "/frames/ezgif-frame-240.webp",
-        width: 1280,
-        height: 720,
+        url: "/images/avora-og-preview.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
         alt: "AVORA Creative Digital Studio — Ideas Into Impact",
-      },
-      {
-        url: "/images/avora-logo.webp",
-        width: 1254,
-        height: 1254,
-        alt: "AVORA Creative Digital Studio Brand Logo",
       },
     ],
   },
@@ -96,7 +91,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/frames/ezgif-frame-240.webp"],
+    images: ["/images/avora-og-preview.jpg"],
   },
 };
 
