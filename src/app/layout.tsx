@@ -66,6 +66,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: "fDRjy-wlHfcJ_ZgkjEXse7lNB7iv8eGHJb3uymlYfCY",
+  },
   icons: {
     icon: [{ url: "/icon.png", type: "image/png", sizes: "192x192" }],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
